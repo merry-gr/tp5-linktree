@@ -1,0 +1,24 @@
+image: node:20-alpine
+stages:
+  - test
+  - deploy
+# Stage 1: Validate files for EVERY branch and merge request
+validate-student-data:
+  stage: test
+  script:
+    - npm install
+    - npm test
+  artifacts:
+    paths:
+      - students/list.json # Pass the generated list to the deploy stage
+# Stage 2: Automatically host the website ONLY when pushed/merged to main
+pages:
+  stage: deploy
+  script:
+    - mkdir public
+    - cp -r index.html style.css app.js students public/ # GitLab Pages requires files to be in a directory named 'public'
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
